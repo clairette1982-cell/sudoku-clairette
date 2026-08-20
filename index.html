@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Sudoku Clairette</title>
+  <!-- Version 0.6 : thèmes Tahiti, Marquises et Louisiane + version dans les réglages -->
+<style>
+:root{
+  --bg1:#ff4fc8;--bg2:#8b5cff;--bg3:#28d7d1;--ink:#29163d;
+  --panel:rgba(255,255,255,.93);--line:#542759;--user:#d63384;
+  --selected:#ffe45e;--selectedBorder:#ff4fa3;--yellow:#ffdc55;
+  --pink:#ff5ba7;--turquoise:#49d7cf;--purple:#6a2fd0;--orange:#ff9f43;
+  --same:#bff7f2;--sameText:#32184b;--panelGlow:rgba(255,255,255,.35);
+  --pad1:#ffdc55;--pad2:#49d7cf;--pad3:#ff8bbd;--pad4:#a77bf3;--pad5:#ff9f43;
+  --pad6:#65d889;--pad7:#70b7ff;--pad8:#ff6f91;--pad9:#c98cff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+body{min-height:100vh;min-height:100dvh;background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));overflow-x:hidden}
+button{font:inherit;-webkit-tap-highlight-color:transparent}
+.app{width:min(100%,520px);min-height:100dvh;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 16px)}
+.screen{display:none;min-height:calc(100dvh - 28px);flex-direction:column}.screen.active{display:flex}
+.hero{margin-top:7vh;background:var(--panel);border-radius:30px;padding:30px 22px;text-align:center;box-shadow:0 16px 45px rgba(35,10,70,.22);backdrop-filter:blur(12px)}
+.sparkles{font-size:1.6rem;letter-spacing:.25rem}.hero h1{font-size:2.15rem;color:#7137d7;margin:.4rem 0 .25rem}.hero p{margin:.2rem 0;color:#574b61}
+.home-buttons{display:grid;gap:14px;margin:24px 0}.btn{width:100%;border:0;border-radius:18px;min-height:58px;padding:12px 16px;font-weight:900;color:var(--ink);box-shadow:0 8px 20px rgba(30,10,70,.13)}
+.btn:active,.tool:active,.degree:active{transform:scale(.985)}.btn-yellow{background:var(--yellow)}.btn-pink{background:var(--pink);color:#fff}.btn-turquoise{background:var(--turquoise)}.btn-purple{background:var(--purple);color:#fff}.btn-soft{background:#eee8f5}
+.recommend-card{margin-top:auto;background:var(--panel);border-radius:24px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;align-items:center;box-shadow:0 12px 28px rgba(30,10,70,.13)}
+.recommend-card strong{font-size:2.1rem}.recommend-card small{grid-column:1/3;opacity:.68}
+.topbar{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:4px 0 10px}.topbar h2{margin:0;text-align:center}.game-title small{display:block;text-align:center}
+.round-btn{width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.94);font-size:1.45rem;font-weight:900;color:var(--ink)}.round-spacer{width:46px}
+.levels-grid{display:grid;gap:14px;margin:auto 0}.degree{width:100%;min-height:78px;border:0;border-radius:22px;font-size:2rem;font-weight:900;box-shadow:0 10px 22px rgba(30,10,70,.14)}
+.d3{background:var(--turquoise);color:#173c4f}.d4{background:var(--pink);color:#fff}.d5{background:var(--purple);color:#fff}.d6{background:var(--orange);color:#4a2a00}
+.grid{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);background:#fff;border:4px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(30,10,70,.23)}
+.cell{display:flex;align-items:center;justify-content:center;border-right:1px solid #888;border-bottom:1px solid #888;background:#fffdfd;font-size:clamp(19px,5.8vw,29px);font-weight:800;user-select:none;-webkit-user-select:none}
+.cell:nth-child(9n+3),.cell:nth-child(9n+6){border-right:3px solid var(--line)}.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:3px solid var(--line)}
+.cell.given{color:#32184b;background:#fff9ff}.cell.user{color:var(--user);font-weight:700}.cell.selected{background:var(--selected);outline:4px solid var(--selectedBorder);outline-offset:-4px}
+
+.write-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;font-weight:900;font-size:1.08rem;color:#6a2fd0;pointer-events:none}
+
+dialog{border:0;background:transparent;width:min(94vw,420px);padding:14px}dialog::backdrop{background:rgba(20,10,40,.58);backdrop-filter:blur(4px)}.dialog-card{background:#fff;border-radius:28px;padding:20px;display:grid;gap:10px;box-shadow:0 20px 60px rgba(20,10,40,.35)}.dialog-card h3,.dialog-card p{margin:0 0 6px}
+.badge{display:inline-block;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.72);font-weight:800;font-size:.78rem}
+
+.selection-status{
+  margin:14px 0 10px;
+  min-height:24px;
+  text-align:center;
+  font-weight:900;
+  color:#4a2a59;
+  background:rgba(255,255,255,.82);
+  border-radius:16px;
+  padding:10px 12px;
+}
+.number-pad{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.num-btn{
+  min-height:62px;
+  border:0;
+  border-radius:18px;
+  font-size:1.7rem;
+  font-weight:900;
+  color:#2d183f;
+  box-shadow:0 8px 18px rgba(30,10,70,.14);
+}
+.num-btn:active,.eraser-btn:active{transform:scale(.97)}
+.n1{background:var(--pad1)}
+.n2{background:var(--pad2)}
+.n3{background:var(--pad3)}
+.n4{background:var(--pad4);color:#fff}
+.n5{background:var(--pad5)}
+.n6{background:var(--pad6)}
+.n7{background:var(--pad7)}
+.n8{background:var(--pad8);color:#fff}
+.n9{background:var(--pad9);color:#fff}
+.eraser-btn{
+  width:100%;
+  min-height:58px;
+  margin-top:12px;
+  border:0;
+  border-radius:18px;
+  background:rgba(255,255,255,.94);
+  color:#542759;
+  font-size:1.08rem;
+  font-weight:900;
+  box-shadow:0 8px 20px rgba(30,10,70,.14);
+}
+
+
+/* V0.4 : repérage et ambiance */
+.theme-strip{
+  margin:-2px 0 10px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  color:#fff;
+  font-weight:900;
+  text-shadow:0 2px 8px rgba(30,10,70,.35);
+}
+.theme-symbols{font-size:1.05rem;letter-spacing:.18rem}
+.theme-name{
+  background:rgba(255,255,255,.20);
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;
+  padding:5px 10px;
+  backdrop-filter:blur(8px);
+}
+.cell.same-number{
+  background:var(--same);
+  color:var(--sameText);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.45);
+}
+.cell.selected{
+  position:relative;
+  z-index:2;
+}
+.num-btn.completed{
+  filter:grayscale(.85);
+  opacity:.38;
+  box-shadow:none;
+}
+.num-btn.completed::after{
+  content:"✓";
+  font-size:.72rem;
+  margin-left:5px;
+  vertical-align:top;
+}
+body.animations-on .cell.selected{
+  animation:selectedPulse .32s ease-out;
+}
+body.animations-on .cell.just-entered{
+  animation:numberPop .34s cubic-bezier(.2,.9,.35,1.25);
+}
+body.animations-on .cell.same-number{
+  animation:sameGlow .45s ease-out;
+}
+body.animations-on .eraser-btn.just-used{
+  animation:eraserWiggle .35s ease-in-out;
+}
+body.animations-on .hero,
+body.animations-on .recommend-card,
+body.animations-on .grid,
+body.animations-on .selection-status{
+  transition:background .45s ease,border-color .45s ease,box-shadow .45s ease;
+}
+@keyframes selectedPulse{
+  0%{transform:scale(.88)}
+  70%{transform:scale(1.08)}
+  100%{transform:scale(1)}
+}
+@keyframes numberPop{
+  0%{transform:scale(.45);opacity:.25}
+  70%{transform:scale(1.22)}
+  100%{transform:scale(1);opacity:1}
+}
+@keyframes sameGlow{
+  0%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}
+  60%{box-shadow:inset 0 0 0 4px rgba(255,255,255,.75)}
+  100%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+}
+@keyframes eraserWiggle{
+  0%,100%{transform:rotate(0)}
+  30%{transform:rotate(-2deg)}
+  60%{transform:rotate(2deg)}
+}
+.confetti-piece{
+  position:fixed;
+  top:-20px;
+  width:10px;
+  height:18px;
+  border-radius:3px;
+  pointer-events:none;
+  z-index:9999;
+  animation:confettiFall 1.8s linear forwards;
+}
+@keyframes confettiFall{
+  to{transform:translate3d(var(--drift),105vh,0) rotate(720deg);opacity:.9}
+}
+
+/* Les 5 thèmes deviennent volontairement très différents */
+body[data-theme="pop"] .hero,
+body[data-theme="pop"] .selection-status{
+  box-shadow:0 0 0 2px rgba(255,255,255,.35),0 16px 45px rgba(255,28,173,.25);
+}
+body[data-theme="pop"] .grid{border-color:#ff3db6}
+body[data-theme="pop"] .round-btn{box-shadow:0 0 18px rgba(255,255,255,.65)}
+
+body[data-theme="nouveau"] .hero,
+body[data-theme="nouveau"] .recommend-card,
+body[data-theme="nouveau"] .selection-status{
+  border:2px solid rgba(98,62,65,.28);
+  border-radius:12px 30px 12px 30px;
+}
+body[data-theme="nouveau"] .grid{border-radius:4px}
+body[data-theme="nouveau"] .num-btn{border-radius:8px 20px 8px 20px}
+
+body[data-theme="moon"] .hero,
+body[data-theme="moon"] .recommend-card{
+  background:rgba(22,18,55,.82);
+  color:#fff;
+  border:1px solid rgba(255,222,126,.4);
+}
+body[data-theme="moon"] .hero h1,
+body[data-theme="moon"] .hero p{color:#fff}
+body[data-theme="moon"] .selection-status{
+  background:rgba(26,20,65,.84);
+  color:#ffe7a0;
+}
+body[data-theme="moon"] .grid{
+  box-shadow:0 0 24px rgba(210,130,255,.45),0 14px 34px rgba(20,10,50,.35);
+}
+
+body[data-theme="happy"] .hero,
+body[data-theme="happy"] .recommend-card,
+body[data-theme="happy"] .selection-status{
+  border:3px solid rgba(255,255,255,.65);
+}
+body[data-theme="happy"] .num-btn:nth-child(odd){transform:rotate(-1deg)}
+body[data-theme="happy"] .num-btn:nth-child(even){transform:rotate(1deg)}
+
+body[data-theme="cat"] .hero::before{
+  content:"🐾";
+  display:block;
+  font-size:1.5rem;
+  margin-bottom:2px;
+}
+body[data-theme="cat"] .selection-status::before{content:"🐾 ";}
+
+
+/* V0.6 : nouveaux thèmes surprise */
+body[data-theme="tahiti"] .hero,
+body[data-theme="tahiti"] .recommend-card,
+body[data-theme="tahiti"] .selection-status{
+  border:2px solid rgba(255,255,255,.62);
+  box-shadow:0 14px 36px rgba(0,96,120,.22);
+}
+body[data-theme="tahiti"] .hero::before{
+  content:"🌺";
+  display:block;
+  font-size:1.55rem;
+  margin-bottom:2px;
+}
+body[data-theme="tahiti"] .grid{
+  border-color:#087f8c;
+  box-shadow:0 0 0 3px rgba(255,255,255,.28),0 14px 34px rgba(0,85,105,.28);
+}
+body[data-theme="tahiti"] .num-btn{
+  border-radius:20px 8px 20px 8px;
+}
+
+body[data-theme="marquises"] .hero,
+body[data-theme="marquises"] .recommend-card,
+body[data-theme="marquises"] .selection-status{
+  border:3px double rgba(54,43,34,.55);
+  border-radius:8px;
+  background:
+    repeating-linear-gradient(135deg,rgba(255,255,255,.96) 0 14px,rgba(240,231,211,.96) 14px 28px);
+}
+body[data-theme="marquises"] .grid{
+  border-color:#302c28;
+  border-radius:3px;
+  box-shadow:0 0 0 3px rgba(221,181,118,.35),0 14px 32px rgba(34,30,28,.28);
+}
+body[data-theme="marquises"] .num-btn{
+  border-radius:5px;
+  box-shadow:inset 0 0 0 2px rgba(45,38,32,.14),0 6px 14px rgba(30,20,15,.14);
+}
+body[data-theme="marquises"] .selection-status::before{
+  content:"◆ ";
+}
+
+body[data-theme="louisiane"] .hero,
+body[data-theme="louisiane"] .recommend-card{
+  background:rgba(45,18,63,.90);
+  color:#fff8dc;
+  border:2px solid rgba(244,199,76,.78);
+}
+body[data-theme="louisiane"] .hero h1,
+body[data-theme="louisiane"] .hero p{
+  color:#fff8dc;
+}
+body[data-theme="louisiane"] .selection-status{
+  background:rgba(49,21,67,.90);
+  color:#ffe9a6;
+  border:1px solid rgba(244,199,76,.66);
+}
+body[data-theme="louisiane"] .grid{
+  border-color:#d5a928;
+  box-shadow:0 0 22px rgba(230,190,54,.40),0 14px 34px rgba(39,11,53,.35);
+}
+body[data-theme="louisiane"] .round-btn{
+  box-shadow:0 0 0 2px rgba(244,199,76,.35);
+}
+
+.app-version{
+  text-align:center;
+  font-size:.70rem;
+  font-weight:700;
+  opacity:.48;
+  letter-spacing:.02em;
+  margin:2px 0 0;
+}
+
+.settings-row{
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:12px;
+  min-height:54px;
+  padding:6px 2px;
+  border-bottom:1px solid #eee5f4;
+}
+.settings-row:last-of-type{border-bottom:0}
+.switch{
+  min-width:86px;
+  min-height:42px;
+  border:0;
+  border-radius:999px;
+  font-weight:900;
+  background:#ddd;
+  color:#493a50;
+}
+.switch.on{
+  background:var(--turquoise);
+  color:#173c4f;
+}
+
+@media (max-height:760px){.app{padding-top:8px}.topbar{padding-bottom:6px}}
+
+/* V0.5 : mode téléphone compact, tout le jeu visible sans défilement */
+@media (max-width: 600px) {
+  html, body { height: 100%; min-height: 100%; }
+  body { overflow-x: hidden; }
+  .app {
+    width: 100%; max-width: none;
+    padding: calc(env(safe-area-inset-top) + 5px) 10px calc(env(safe-area-inset-bottom) + 7px);
+  }
+  #game.active {
+    min-height: 0;
+    height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);
+    overflow: hidden;
+  }
+  #game .topbar { min-height: 42px; padding: 0 0 3px; }
+  #game .topbar h2 { font-size: 1.08rem; line-height: 1.05; }
+  #game .game-title small { font-size: .76rem; line-height: 1; }
+  #game .round-btn { width: 38px; height: 38px; font-size: 1.18rem; }
+  #game .theme-strip { min-height: 24px; margin: 0 0 4px; gap: 5px; font-size: .78rem; }
+  #game .theme-name { padding: 3px 7px; }
+  #game .theme-symbols { font-size: .82rem; letter-spacing: .05rem; }
+  #game .grid {
+    width: min(calc(100vw - 20px), calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 330px));
+    min-width: 270px; max-width: 100%; margin: 0 auto; align-self: center;
+    border-width: 3px; border-radius: 10px;
+  }
+  #game .cell { font-size: clamp(16px, 5.2vw, 24px); }
+  #game .selection-status {
+    min-height: 32px; margin: 5px 0; padding: 5px 8px;
+    border-radius: 12px; font-size: .78rem; line-height: 1.15;
+  }
+  #game .number-pad { gap: 5px; }
+  #game .num-btn {
+    min-height: 40px; border-radius: 12px; font-size: 1.25rem; line-height: 1; padding: 4px;
+  }
+  #game .eraser-btn {
+    min-height: 42px; margin-top: 6px; border-radius: 13px; font-size: .92rem; padding: 5px 10px;
+  }
+}
+@media (max-width: 600px) and (max-height: 720px) {
+  .app { padding-top: calc(env(safe-area-inset-top) + 3px); padding-bottom: calc(env(safe-area-inset-bottom) + 4px); }
+  #game .topbar { min-height: 36px; }
+  #game .round-btn { width: 34px; height: 34px; font-size: 1rem; }
+  #game .theme-strip { min-height: 20px; margin-bottom: 2px; font-size: .70rem; }
+  #game .grid {
+    width: min(calc(100vw - 20px), calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 292px));
+    min-width: 245px;
+  }
+  #game .selection-status { min-height: 28px; margin: 3px 0; padding: 4px 6px; font-size: .70rem; }
+  #game .number-pad { gap: 4px; }
+  #game .num-btn { min-height: 35px; border-radius: 10px; font-size: 1.08rem; }
+  #game .eraser-btn { min-height: 37px; margin-top: 4px; font-size: .82rem; }
+}
+
+</style>
+
+  <meta name="theme-color" content="#7a3cff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sudoku Clairette">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
+</head>
+<body>
+<main class="app">
+<section id="home" class="screen active">
+  <div class="hero"><div class="sparkles">✨ 🧩 ✨</div><h1>Sudoku Clairette</h1><p>Ton Sudoku coloré, au doigt, comme sur papier.</p></div>
+  <div class="home-buttons">
+    <button id="continueBtn" class="btn btn-yellow">Continuer</button>
+    <button id="recommendedBtn" class="btn btn-pink">Nouvelle grille recommandée</button>
+    <button id="chooseBtn" class="btn btn-turquoise">Choisir le degré</button>
+  </div>
+  <div class="recommend-card"><span>Niveau conseillé</span><strong id="recommendedDegree">3</strong><small id="trendLabel">Calibration en cours</small></div>
+</section>
+<section id="levels" class="screen">
+  <div class="topbar"><button id="backHomeFromLevels" class="round-btn">‹</button><h2>Choisis ton degré</h2><div class="round-spacer"></div></div>
+  <div class="levels-grid"><button class="degree d3" data-degree="3">3</button><button class="degree d4" data-degree="4">4</button><button class="degree d5" data-degree="5">5</button><button class="degree d6" data-degree="6">6</button></div>
+</section>
+<section id="game" class="screen">
+  <div class="topbar"><button id="backHomeFromGame" class="round-btn">⌂</button><div class="game-title"><h2>Degré <span id="degreeLabel">3</span></h2><small id="timer">00:00</small></div><button id="openMenu" class="round-btn">⋯</button></div>
+  <div class="theme-strip"><span id="themeSymbols" class="theme-symbols">✨</span><span id="themeName" class="theme-name">Thème surprise</span></div>
+  <div id="grid" class="grid" aria-label="Grille Sudoku"></div>
+  
+      <div id="selectionStatus" class="selection-status">
+        Sélectionne une case, puis touche un chiffre
+      </div>
+
+      <div id="numberPad" class="number-pad" aria-label="Pavé numérique">
+        <button class="num-btn n1" data-number="1">1</button>
+        <button class="num-btn n2" data-number="2">2</button>
+        <button class="num-btn n3" data-number="3">3</button>
+        <button class="num-btn n4" data-number="4">4</button>
+        <button class="num-btn n5" data-number="5">5</button>
+        <button class="num-btn n6" data-number="6">6</button>
+        <button class="num-btn n7" data-number="7">7</button>
+        <button class="num-btn n8" data-number="8">8</button>
+        <button class="num-btn n9" data-number="9">9</button>
+      </div>
+
+      <button id="eraserBtn" class="eraser-btn">🧽 Gomme</button>
+
+</section>
+</main>
+<dialog id="menuDialog"><div class="dialog-card"><h3>Partie</h3><button id="finishBtn" class="btn btn-yellow">J’ai terminé</button><button id="restartBtn" class="btn btn-turquoise">Recommencer cette grille</button><button id="solutionBtn" class="btn btn-purple">Voir la solution</button><button id="newRecommendedBtn" class="btn btn-pink">Nouvelle grille recommandée</button><button id="settingsBtn" class="btn btn-soft">⚙️ Effets et réglages</button><button id="closeMenuBtn" class="btn btn-soft">Fermer</button></div></dialog>
+
+<dialog id="settingsDialog">
+  <div class="dialog-card">
+    <h3>Effets et réglages</h3>
+    <div class="settings-row"><span>🔊 Sons</span><button id="soundSwitch" class="switch">ON</button></div>
+    <div class="settings-row"><span>📳 Vibrations</span><button id="vibrationSwitch" class="switch">ON</button></div>
+    <div class="settings-row"><span>✨ Animations</span><button id="animationSwitch" class="switch">ON</button></div>
+    <div class="app-version">Sudoku Clairette • V0.6</div>
+    <button id="closeSettingsBtn" class="btn btn-yellow">Fermer</button>
+  </div>
+</dialog>
+
+<dialog id="messageDialog"><div class="dialog-card"><h3 id="messageTitle">Sudoku Clairette</h3><p id="messageBody"></p><button id="messageCloseBtn" class="btn btn-yellow">OK</button></div></dialog>
+
+<script>
+
+const THEMES = [
+  {
+    name:"Pop Glitter", key:"pop", symbols:"✨ 💖 ✨",
+    bg1:"#ff38be",bg2:"#7c4dff",bg3:"#20d9d1",
+    selected:"#fff06a",selectedBorder:"#ff279e",user:"#d41679",same:"#bdf9f2",sameText:"#35134d",
+    pads:["#ffdc55","#49d7cf","#ff79b7","#9a6af0","#ff9f43","#65d889","#62b5ff","#ff5f8e","#c176ef"]
+  },
+  {
+    name:"Art Nouveau", key:"nouveau", symbols:"❦ ✿ ❦",
+    bg1:"#d1a259",bg2:"#70516f",bg3:"#2f8175",
+    selected:"#f6e4a7",selectedBorder:"#8a3f5b",user:"#8a3158",same:"#e8dcb8",sameText:"#513b35",
+    pads:["#e8c86a","#8dbfaf","#c98b9d","#8e7197","#d99a60","#8cbd82","#82aeb8","#b66d86","#a58bb0"]
+  },
+  {
+    name:"Soleil & Lune", key:"moon", symbols:"☀️ 🌙 ⭐",
+    bg1:"#160d34",bg2:"#512276",bg3:"#087c91",
+    selected:"#ffe088",selectedBorder:"#cf6cff",user:"#da63c1",same:"#43376d",sameText:"#fff0b0",
+    pads:["#f4c95d","#3fb9b1","#d96db2","#7d62c7","#ed9158","#55b77c","#4b8fd4","#d85b82","#9964d6"]
+  },
+  {
+    name:"Happy Colors", key:"happy", symbols:"🌈 🍭 🎈",
+    bg1:"#ff6b67",bg2:"#7a5cff",bg3:"#00bea8",
+    selected:"#fff273",selectedBorder:"#ff4f96",user:"#d62d76",same:"#bff5d8",sameText:"#30314f",
+    pads:["#ffd93d","#41d9cd","#ff84bc","#9a75f2","#ff9b44","#5bd98a","#61b6ff","#ff668e","#ca85ff"]
+  },
+  {
+    name:"Chat Chic", key:"cat", symbols:"🐾 🐈‍⬛ ✨",
+    bg1:"#cf5a94",bg2:"#7259a2",bg3:"#48aa9b",
+    selected:"#ffe8a6",selectedBorder:"#b92e6c",user:"#a92d65",same:"#efd8e7",sameText:"#4d2940",
+    pads:["#f7ce71","#78c7be","#e991b2","#9a82c6","#eca06d","#78bd8a","#78aeda","#cf728f","#b58bd0"]
+  },
+  {
+    name:"Tahiti Lagon", key:"tahiti", symbols:"🌺 🌊 🐚",
+    bg1:"#16bfc4",bg2:"#087f9c",bg3:"#ff8a86",
+    selected:"#fff1a8",selectedBorder:"#e94f82",user:"#c92670",same:"#bff6e8",sameText:"#17434a",
+    pads:["#ffd96a","#61ddd0","#ff8faf","#69bfcf","#ffae68","#76d690","#77bff2","#f0789a","#aa86d8"]
+  },
+  {
+    name:"Marquises", key:"marquises", symbols:"◆ 〰 ◆",
+    bg1:"#473c33",bg2:"#b98252",bg3:"#277b78",
+    selected:"#f3d991",selectedBorder:"#6b4531",user:"#8c3d3b",same:"#d9e0c7",sameText:"#322a25",
+    pads:["#d5ad62","#6fa99d","#c78778","#7d736d","#d49358","#799a70","#6d96a1","#a96161","#8c7d8d"]
+  },
+  {
+    name:"Louisiane", key:"louisiane", symbols:"🎷 ⚜️ ✨",
+    bg1:"#35124d",bg2:"#6d2580",bg3:"#187548",
+    selected:"#ffe26f",selectedBorder:"#b48313",user:"#b53b86",same:"#d8c7e7",sameText:"#351642",
+    pads:["#e6bd45","#3aa86c","#b66fc3","#714391","#d69b36","#65b56c","#5484b8","#c54f83","#8b5ab8"]
+  }
+];
+
+const state = {
+  puzzle:null,
+  solution:null,
+  entries:Array(81).fill(0),
+  selected:null,
+  degree:3,
+  elapsed:0,
+  timerStart:null,
+  finished:false,
+  theme:null,
+  justEntered:null
+};
+
+document.documentElement.style.overscrollBehavior = "none";
+
+const q = s => document.querySelector(s);
+const grid = q("#grid");
+const selectionStatus = q("#selectionStatus");
+
+const settings = {
+  sound: localStorage.getItem("sc_sound") === "on",
+  vibration: localStorage.getItem("sc_vibration") !== "off",
+  animation: localStorage.getItem("sc_animation") !== "off"
+};
+
+let audioCtx = null;
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  q("#"+id).classList.add("active");
+}
+
+function randomTheme(){
+  const previous = localStorage.getItem("sc_last_theme");
+  const pool = THEMES.filter(t=>t.name!==previous);
+  const t = pool[Math.floor(Math.random()*pool.length)];
+  localStorage.setItem("sc_last_theme",t.name);
+  applyTheme(t);
+  return t;
+}
+
+function applyTheme(t){
+  const r=document.documentElement.style;
+
+  r.setProperty("--bg1",t.bg1);
+  r.setProperty("--bg2",t.bg2);
+  r.setProperty("--bg3",t.bg3);
+  r.setProperty("--selected",t.selected);
+  r.setProperty("--selected-border",t.selectedBorder);
+  r.setProperty("--user",t.user);
+  r.setProperty("--same",t.same);
+  r.setProperty("--sameText",t.sameText);
+
+  t.pads.forEach((color,i)=>r.setProperty(`--pad${i+1}`,color));
+
+  document.body.dataset.theme=t.key;
+  state.theme=t;
+
+  if(q("#themeName")) q("#themeName").textContent=t.name;
+  if(q("#themeSymbols")) q("#themeSymbols").textContent=t.symbols;
+}
+
+function updateSettingsUI(){
+  document.body.classList.toggle("animations-on",settings.animation);
+
+  const items = [
+    ["#soundSwitch",settings.sound],
+    ["#vibrationSwitch",settings.vibration],
+    ["#animationSwitch",settings.animation]
+  ];
+
+  items.forEach(([id,on])=>{
+    const b=q(id);
+    if(!b) return;
+    b.textContent=on ? "ON" : "OFF";
+    b.classList.toggle("on",on);
+  });
+}
+
+function persistSettings(){
+  localStorage.setItem("sc_sound",settings.sound ? "on" : "off");
+  localStorage.setItem("sc_vibration",settings.vibration ? "on" : "off");
+  localStorage.setItem("sc_animation",settings.animation ? "on" : "off");
+  updateSettingsUI();
+}
+
+function vibrate(ms=16){
+  if(settings.vibration && navigator.vibrate){
+    navigator.vibrate(ms);
+  }
+}
+
+function tone(frequency=520,duration=.055,type="sine",volume=.035){
+  if(!settings.sound) return;
+
+  try{
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+
+    const osc=audioCtx.createOscillator();
+    const gain=audioCtx.createGain();
+
+    osc.type=type;
+    osc.frequency.value=frequency;
+    gain.gain.value=volume;
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now=audioCtx.currentTime;
+    gain.gain.setValueAtTime(volume,now);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+
+    osc.start(now);
+    osc.stop(now+duration);
+  }catch{}
+}
+
+function soundTap(){ tone(520,.055,"sine",.025); }
+function soundNumber(n){ tone(410+n*28,.065,"triangle",.03); }
+function soundErase(){ tone(210,.075,"sine",.025); }
+function soundSuccess(){
+  if(!settings.sound) return;
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.16,"triangle",.04),i*115));
+}
+
+function celebrate(){
+  if(!settings.animation) return;
+
+  const colors=[
+    getComputedStyle(document.documentElement).getPropertyValue("--pink").trim() || "#ff5ba7",
+    getComputedStyle(document.documentElement).getPropertyValue("--turquoise").trim() || "#49d7cf",
+    "#ffe45e","#9b5de5","#ff9f43"
+  ];
+
+  for(let i=0;i<34;i++){
+    const p=document.createElement("span");
+    p.className="confetti-piece";
+    p.style.left=Math.random()*100+"vw";
+    p.style.background=colors[i%colors.length];
+    p.style.setProperty("--drift",(Math.random()*180-90)+"px");
+    p.style.animationDelay=(Math.random()*.35)+"s";
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),2300);
+  }
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function pattern(r,c){
+  return (r*3+Math.floor(r/3)+c)%9;
+}
+
+function solvedBoard(){
+  const nums=shuffle([1,2,3,4,5,6,7,8,9]);
+  const rows=shuffle([0,1,2]).flatMap(b=>shuffle([0,1,2]).map(r=>b*3+r));
+  const cols=shuffle([0,1,2]).flatMap(b=>shuffle([0,1,2]).map(c=>b*3+c));
+  return rows.flatMap(r=>cols.map(c=>nums[pattern(r,c)]));
+}
+
+function candidates(board,idx){
+  if(board[idx]) return [];
+
+  const r=Math.floor(idx/9);
+  const c=idx%9;
+  const used=new Set();
+
+  for(let i=0;i<9;i++){
+    used.add(board[r*9+i]);
+    used.add(board[i*9+c]);
+  }
+
+  const br=Math.floor(r/3)*3;
+  const bc=Math.floor(c/3)*3;
+
+  for(let rr=0;rr<3;rr++){
+    for(let cc=0;cc<3;cc++){
+      used.add(board[(br+rr)*9+bc+cc]);
+    }
+  }
+
+  return [1,2,3,4,5,6,7,8,9].filter(n=>!used.has(n));
+}
+
+function countSolutions(board,limit=2){
+  let idx=-1;
+  let cs=null;
+
+  for(let i=0;i<81;i++){
+    if(board[i]===0){
+      const c=candidates(board,i);
+
+      if(c.length===0) return 0;
+
+      if(idx<0 || c.length<cs.length){
+        idx=i;
+        cs=c;
+
+        if(c.length===1) break;
+      }
+    }
+  }
+
+  if(idx<0) return 1;
+
+  let count=0;
+
+  for(const n of cs){
+    board[idx]=n;
+    count+=countSolutions(board,limit-count);
+    board[idx]=0;
+
+    if(count>=limit) break;
+  }
+
+  return count;
+}
+
+function clueTarget(degree){
+  const ranges={3:[38,42],4:[34,37],5:[30,33],6:[27,29]};
+  const [a,b]=ranges[degree];
+
+  return a+Math.floor(Math.random()*(b-a+1));
+}
+
+function makePuzzle(degree){
+  const solution=solvedBoard();
+  const puzzle=[...solution];
+  const order=shuffle([...Array(81).keys()]);
+  const target=clueTarget(degree);
+
+  for(const idx of order){
+    if(puzzle.filter(Boolean).length<=target) break;
+
+    const old=puzzle[idx];
+    puzzle[idx]=0;
+
+    if(countSolutions([...puzzle],2)!==1){
+      puzzle[idx]=old;
+    }
+  }
+
+  return {puzzle,solution};
+}
+
+function valueAt(i){
+  return state.puzzle?.[i] || state.entries[i] || 0;
+}
+
+function selectedValue(){
+  if(state.selected===null) return 0;
+  return valueAt(state.selected);
+}
+
+function renderGrid(){
+  grid.innerHTML="";
+  const highlight=selectedValue();
+
+  for(let i=0;i<81;i++){
+    const c=document.createElement("div");
+    c.className="cell";
+
+    const given=state.puzzle?.[i]||0;
+    const value=given || state.entries[i] || 0;
+
+    if(given) c.classList.add("given");
+    else if(state.entries[i]) c.classList.add("user");
+
+    if(highlight && value===highlight && i!==state.selected){
+      c.classList.add("same-number");
+    }
+
+    if(state.selected===i){
+      c.classList.add("selected");
+    }
+
+    if(state.justEntered===i){
+      c.classList.add("just-entered");
+    }
+
+    c.textContent=value || "";
+    c.addEventListener("click",()=>selectCell(i));
+
+    grid.appendChild(c);
+  }
+
+  updateNumberPad();
+}
+
+function updateNumberPad(){
+  const counts={1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+
+  for(let i=0;i<81;i++){
+    const v=valueAt(i);
+    if(v) counts[v]++;
+  }
+
+  document.querySelectorAll("[data-number]").forEach(btn=>{
+    const n=Number(btn.dataset.number);
+    btn.classList.toggle("completed",counts[n]>=9);
+    btn.setAttribute("aria-label",counts[n]>=9 ? `${n}, neuf fois dans la grille` : String(n));
+  });
+}
+
+function selectCell(i){
+  state.selected=i;
+  renderGrid();
+  soundTap();
+  vibrate(10);
+
+  const value=valueAt(i);
+
+  if(state.puzzle[i]){
+    selectionStatus.textContent=value
+      ? `Tous les ${value} sont mis en valeur`
+      : "Chiffre de départ";
+  } else if(state.entries[i]){
+    selectionStatus.textContent=`Tous les ${value} sont mis en valeur • tu peux remplacer ou gommer cette case`;
+  } else {
+    selectionStatus.textContent="Case sélectionnée : choisis un chiffre de 1 à 9";
+  }
+}
+
+function enterNumber(number){
+  if(state.selected===null){
+    selectionStatus.textContent="Sélectionne d’abord une case";
+    tone(190,.06,"sine",.02);
+    return;
+  }
+
+  if(state.puzzle[state.selected]){
+    selectionStatus.textContent="Cette case contient un chiffre de départ";
+    tone(190,.06,"sine",.02);
+    return;
+  }
+
+  state.entries[state.selected]=number;
+  state.justEntered=state.selected;
+
+  saveGame();
+  renderGrid();
+
+  selectionStatus.textContent=`${number} inscrit dans la case`;
+  soundNumber(number);
+  vibrate(14);
+
+  setTimeout(()=>{
+    state.justEntered=null;
+    renderGrid();
+  },360);
+}
+
+function eraseSelected(){
+  if(state.selected===null){
+    selectionStatus.textContent="Sélectionne d’abord une case à effacer";
+    return;
+  }
+
+  if(state.puzzle[state.selected]){
+    selectionStatus.textContent="Impossible d’effacer un chiffre de départ";
+    tone(190,.06,"sine",.02);
+    return;
+  }
+
+  if(!state.entries[state.selected]){
+    selectionStatus.textContent="Cette case est déjà vide";
+    return;
+  }
+
+  state.entries[state.selected]=0;
+
+  saveGame();
+  renderGrid();
+
+  selectionStatus.textContent="Case effacée";
+  soundErase();
+  vibrate(18);
+
+  const eraser=q("#eraserBtn");
+  eraser.classList.add("just-used");
+  setTimeout(()=>eraser.classList.remove("just-used"),380);
+}
+
+function startNew(degree){
+  stopTimer();
+  randomTheme();
+
+  const made=makePuzzle(degree);
+
+  state.puzzle=made.puzzle;
+  state.solution=made.solution;
+  state.entries=Array(81).fill(0);
+  state.selected=null;
+  state.degree=degree;
+  state.elapsed=0;
+  state.finished=false;
+  state.justEntered=null;
+
+  q("#degreeLabel").textContent=degree;
+  q("#timer").textContent="00:00";
+  selectionStatus.textContent="Sélectionne une case, puis touche un chiffre";
+
+  showScreen("game");
+  renderGrid();
+  startTimer();
+  saveGame();
+
+  tone(620,.075,"triangle",.025);
+}
+
+function startTimer(){
+  if(state.finished) return;
+
+  state.timerStart=Date.now();
+  clearInterval(window._scTimer);
+
+  window._scTimer=setInterval(()=>{
+    const s=currentElapsed();
+
+    q("#timer").textContent=
+      `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+  },500);
+}
+
+function stopTimer(){
+  if(state.timerStart){
+    state.elapsed+=Math.floor((Date.now()-state.timerStart)/1000);
+    state.timerStart=null;
+  }
+
+  clearInterval(window._scTimer);
+}
+
+function currentElapsed(){
+  return state.elapsed + (
+    state.timerStart
+      ? Math.floor((Date.now()-state.timerStart)/1000)
+      : 0
+  );
+}
+
+function saveGame(){
+  if(!state.puzzle) return;
+
+  localStorage.setItem("sc_game",JSON.stringify({
+    puzzle:state.puzzle,
+    solution:state.solution,
+    entries:state.entries,
+    degree:state.degree,
+    elapsed:currentElapsed(),
+    finished:state.finished,
+    theme:state.theme?.name||null
+  }));
+}
+
+function loadGame(){
+  const raw=localStorage.getItem("sc_game");
+
+  if(!raw) return false;
+
+  try{
+    const g=JSON.parse(raw);
+
+    Object.assign(state,g,{
+      selected:null,
+      timerStart:null,
+      justEntered:null
+    });
+
+    applyTheme(THEMES.find(t=>t.name===g.theme)||THEMES[0]);
+
+    q("#degreeLabel").textContent=state.degree;
+    selectionStatus.textContent="Sélectionne une case, puis touche un chiffre";
+
+    showScreen("game");
+    renderGrid();
+
+    if(!state.finished){
+      startTimer();
+    }
+
+    return true;
+  }catch{
+    return false;
+  }
+}
+
+function finishGame(){
+  const full=state.puzzle.map((v,i)=>v||state.entries[i]);
+
+  if(full.some(v=>!v)){
+    message("Pas encore","Il reste des cases vides.");
+    return;
+  }
+
+  const ok=full.every((v,i)=>v===state.solution[i]);
+
+  stopTimer();
+  state.finished=ok;
+
+  recordResult(ok);
+  saveGame();
+
+  if(ok){
+    soundSuccess();
+    vibrate(55);
+    celebrate();
+  } else {
+    tone(205,.14,"sine",.035);
+  }
+
+  message(
+    ok ? "Grille réussie ✨" : "Grille incorrecte",
+    ok
+      ? "Bravo, la grille est entièrement correcte."
+      : "La grille est complète mais elle n’est pas correcte. Je ne t’indique pas où."
+  );
+}
+
+function restart(){
+  state.entries=Array(81).fill(0);
+  state.selected=null;
+  state.elapsed=0;
+  state.finished=false;
+  state.justEntered=null;
+
+  renderGrid();
+  selectionStatus.textContent="Sélectionne une case, puis touche un chiffre";
+  q("#timer").textContent="00:00";
+
+  saveGame();
+  startTimer();
+}
+
+function showSolution(){
+  stopTimer();
+
+  state.entries=state.puzzle.map((v,i)=>v?0:state.solution[i]);
+  state.finished=true;
+  state.selected=null;
+
+  renderGrid();
+  saveGame();
+}
+
+function message(title,body){
+  q("#messageTitle").textContent=title;
+  q("#messageBody").textContent=body;
+  q("#messageDialog").showModal();
+}
+
+function recordResult(ok){
+  const h=JSON.parse(localStorage.getItem("sc_history")||"[]");
+
+  h.push({
+    degree:state.degree,
+    ok,
+    seconds:currentElapsed(),
+    date:Date.now()
+  });
+
+  localStorage.setItem("sc_history",JSON.stringify(h.slice(-50)));
+  updateRecommendation();
+}
+
+function recommendation(){
+  const h=JSON.parse(localStorage.getItem("sc_history")||"[]");
+  let d=Number(localStorage.getItem("sc_rec")||3);
+
+  if(h.length<3){
+    return {degree:d,trend:"Calibration en cours"};
+  }
+
+  const recent=h.slice(-5).filter(x=>x.degree===d);
+
+  if(recent.length>=4){
+    const wins=recent.filter(x=>x.ok).length;
+
+    if(wins>=4 && d<6){
+      d++;
+      localStorage.setItem("sc_rec",d);
+      return {degree:d,trend:"Progression ↗"};
+    }
+
+    if(wins<=1 && d>3){
+      d--;
+      localStorage.setItem("sc_rec",d);
+      return {degree:d,trend:"Niveau allégé ↘"};
+    }
+  }
+
+  return {degree:d,trend:"Niveau stable"};
+}
+
+function updateRecommendation(){
+  const r=recommendation();
+
+  q("#recommendedDegree").textContent=r.degree;
+  q("#trendLabel").textContent=r.trend;
+}
+
+q("#chooseBtn").onclick=()=>showScreen("levels");
+q("#backHomeFromLevels").onclick=()=>showScreen("home");
+
+document.querySelectorAll("[data-degree]").forEach(
+  b=>b.onclick=()=>startNew(Number(b.dataset.degree))
+);
+
+document.querySelectorAll("[data-number]").forEach(
+  b=>b.onclick=()=>enterNumber(Number(b.dataset.number))
+);
+
+q("#eraserBtn").onclick=eraseSelected;
+
+q("#recommendedBtn").onclick=()=>startNew(recommendation().degree);
+
+q("#continueBtn").onclick=()=>{
+  if(!loadGame()){
+    startNew(recommendation().degree);
+  }
+};
+
+q("#backHomeFromGame").onclick=()=>{
+  saveGame();
+  stopTimer();
+  updateRecommendation();
+  showScreen("home");
+};
+
+q("#openMenu").onclick=()=>{
+  soundTap();
+  q("#menuDialog").showModal();
+};
+
+q("#closeMenuBtn").onclick=()=>q("#menuDialog").close();
+
+q("#settingsBtn").onclick=()=>{
+  q("#menuDialog").close();
+  updateSettingsUI();
+  q("#settingsDialog").showModal();
+};
+
+q("#closeSettingsBtn").onclick=()=>q("#settingsDialog").close();
+
+q("#soundSwitch").onclick=()=>{
+  settings.sound=!settings.sound;
+  persistSettings();
+
+  if(settings.sound){
+    tone(620,.07,"triangle",.03);
+  }
+};
+
+q("#vibrationSwitch").onclick=()=>{
+  settings.vibration=!settings.vibration;
+  persistSettings();
+  vibrate(30);
+};
+
+q("#animationSwitch").onclick=()=>{
+  settings.animation=!settings.animation;
+  persistSettings();
+};
+
+q("#finishBtn").onclick=()=>{
+  q("#menuDialog").close();
+  finishGame();
+};
+
+q("#restartBtn").onclick=()=>{
+  q("#menuDialog").close();
+  restart();
+};
+
+q("#solutionBtn").onclick=()=>{
+  q("#menuDialog").close();
+  showSolution();
+};
+
+q("#newRecommendedBtn").onclick=()=>{
+  q("#menuDialog").close();
+  startNew(recommendation().degree);
+};
+
+q("#messageCloseBtn").onclick=()=>q("#messageDialog").close();
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    saveGame();
+    stopTimer();
+  } else if(
+    q("#game").classList.contains("active") &&
+    !state.finished
+  ){
+    startTimer();
+  }
+});
+
+window.addEventListener("beforeunload",saveGame);
+
+randomTheme();
+updateRecommendation();
+updateSettingsUI();
+q("#continueBtn").disabled=!localStorage.getItem("sc_game");
+
+
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+}
+</script>
+
+</body></html>
