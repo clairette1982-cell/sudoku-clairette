@@ -1,4 +1,4 @@
-const CACHE = "sudoku-clairette-v07";
+const CACHE = "sudoku-clairette-v08";
 const ASSETS = [
   "./",
   "./index.html",

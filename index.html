@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Sudoku Clairette</title>
-  <!-- Version 0.7 : niveaux 0 à 11 + banque de grilles pré-classées -->
+  <!-- Version 0.8 : difficulté progressive 0 à 11 + adaptation automatique -->
 <style>
 :root{
   --bg1:#ff4fc8;--bg2:#8b5cff;--bg3:#28d7d1;--ink:#29163d;
@@ -450,8 +450,8 @@ body[data-theme="louisiane"] .round-btn{
 </section>
 <section id="levels" class="screen">
   <div class="topbar"><button id="backHomeFromLevels" class="round-btn">‹</button><h2>Choisis ton niveau</h2><div class="round-spacer"></div></div>
-  <div class="levels-grid"><button class="degree" data-degree="0"><span class="level-number">0</span><span class="level-frequency">29,17 %</span></button><button class="degree" data-degree="1"><span class="level-number">1</span><span class="level-frequency">8,44 %</span></button><button class="degree" data-degree="2"><span class="level-number">2</span><span class="level-frequency">12,61 %</span></button><button class="degree" data-degree="3"><span class="level-number">3</span><span class="level-frequency">22,26 %</span></button><button class="degree" data-degree="4"><span class="level-number">4</span><span class="level-frequency">21,39 %</span></button><button class="degree" data-degree="5"><span class="level-number">5</span><span class="level-frequency">4,67 %</span></button><button class="degree" data-degree="6"><span class="level-number">6</span><span class="level-frequency">1,07 %</span></button><button class="degree" data-degree="7"><span class="level-number">7</span><span class="level-frequency">0,29 %</span></button><button class="degree" data-degree="8"><span class="level-number">8</span><span class="level-frequency">0,072 %</span></button><button class="degree" data-degree="9"><span class="level-number">9</span><span class="level-frequency">0,020 %</span></button><button class="degree" data-degree="10"><span class="level-number">10</span><span class="level-frequency">0,0055 %</span></button><button class="degree" data-degree="11"><span class="level-number">11</span><span class="level-frequency">0,0015 %</span></button></div>
-  <div class="level-note">Niveaux 0 à 11 • le pourcentage indique leur fréquence de référence</div>
+  <div class="levels-grid"><button class="degree" data-degree="0"><span class="level-number">0</span><span class="level-frequency">Très facile</span></button><button class="degree" data-degree="1"><span class="level-number">1</span><span class="level-frequency">Facile</span></button><button class="degree" data-degree="2"><span class="level-number">2</span><span class="level-frequency">Facile +</span></button><button class="degree" data-degree="3"><span class="level-number">3</span><span class="level-frequency">Intermédiaire facile</span></button><button class="degree" data-degree="4"><span class="level-number">4</span><span class="level-frequency">Intermédiaire</span></button><button class="degree" data-degree="5"><span class="level-number">5</span><span class="level-frequency">Intermédiaire +</span></button><button class="degree" data-degree="6"><span class="level-number">6</span><span class="level-frequency">Difficile</span></button><button class="degree" data-degree="7"><span class="level-number">7</span><span class="level-frequency">Difficile +</span></button><button class="degree" data-degree="8"><span class="level-number">8</span><span class="level-frequency">Très difficile</span></button><button class="degree" data-degree="9"><span class="level-number">9</span><span class="level-frequency">Expert</span></button><button class="degree" data-degree="10"><span class="level-number">10</span><span class="level-frequency">Expert +</span></button><button class="degree" data-degree="11"><span class="level-number">11</span><span class="level-frequency">Extrême</span></button></div>
+  <div class="level-note">Progression Sudoku Clairette • du très facile à l’extrême</div>
 </section>
 <section id="game" class="screen">
   <div class="topbar"><button id="backHomeFromGame" class="round-btn">⌂</button><div class="game-title"><h2>Niveau <span id="degreeLabel">3</span></h2><small id="timer">00:00</small></div><button id="openMenu" class="round-btn">⋯</button></div>
@@ -478,7 +478,7 @@ body[data-theme="louisiane"] .round-btn{
 
 </section>
 </main>
-<dialog id="menuDialog"><div class="dialog-card"><h3>Partie</h3><button id="finishBtn" class="btn btn-yellow">J’ai terminé</button><button id="restartBtn" class="btn btn-turquoise">Recommencer cette grille</button><button id="solutionBtn" class="btn btn-purple">Voir la solution</button><button id="newRecommendedBtn" class="btn btn-pink">Nouvelle grille recommandée</button><button id="settingsBtn" class="btn btn-soft">⚙️ Effets et réglages</button><button id="closeMenuBtn" class="btn btn-soft">Fermer</button></div></dialog>
+<dialog id="menuDialog"><div class="dialog-card"><h3>Partie</h3><button id="finishBtn" class="btn btn-yellow">J’ai terminé</button><button id="restartBtn" class="btn btn-turquoise">Recommencer cette grille</button><button id="solutionBtn" class="btn btn-purple">Voir la solution</button><button id="tooHardBtn" class="btn btn-soft">😵 Trop difficile • descendre d’un niveau</button><button id="newRecommendedBtn" class="btn btn-pink">Nouvelle grille recommandée</button><button id="settingsBtn" class="btn btn-soft">⚙️ Effets et réglages</button><button id="closeMenuBtn" class="btn btn-soft">Fermer</button></div></dialog>
 
 <dialog id="settingsDialog">
   <div class="dialog-card">
@@ -486,7 +486,7 @@ body[data-theme="louisiane"] .round-btn{
     <div class="settings-row"><span>🔊 Sons</span><button id="soundSwitch" class="switch">ON</button></div>
     <div class="settings-row"><span>📳 Vibrations</span><button id="vibrationSwitch" class="switch">ON</button></div>
     <div class="settings-row"><span>✨ Animations</span><button id="animationSwitch" class="switch">ON</button></div>
-    <div class="app-version">Sudoku Clairette • V0.7</div>
+    <div class="app-version">Sudoku Clairette • V0.8</div>
     <button id="closeSettingsBtn" class="btn btn-yellow">Fermer</button>
   </div>
 </dialog>
@@ -858,12 +858,87 @@ function transformRatedPuzzle(puzzleString){
   return out;
 }
 
+const CLAIRETTE_DIFFICULTY = {
+  0:{minClues:46,maxClues:50,minSingles:18},
+  1:{minClues:43,maxClues:47,minSingles:15},
+  2:{minClues:40,maxClues:44,minSingles:12},
+  3:{minClues:37,maxClues:41,minSingles:9},
+  4:{minClues:34,maxClues:38,minSingles:7},
+  5:{minClues:32,maxClues:36,minSingles:5},
+  6:{minClues:30,maxClues:34,minSingles:3},
+  7:{minClues:28,maxClues:32,minSingles:2},
+  8:{minClues:26,maxClues:30,minSingles:1},
+  9:{minClues:24,maxClues:28,minSingles:0},
+  10:{minClues:22,maxClues:26,minSingles:0},
+  11:{minClues:20,maxClues:24,minSingles:0}
+};
+
+function clueCount(board){
+  return board.reduce((n,v)=>n+(v?1:0),0);
+}
+
+function nakedSingleCount(board){
+  let n=0;
+  for(let i=0;i<81;i++){
+    if(!board[i] && candidates(board,i).length===1) n++;
+  }
+  return n;
+}
+
+function addBestHelpfulClue(board,solution){
+  const empty=[];
+  for(let i=0;i<81;i++){
+    if(!board[i]) empty.push(i);
+  }
+  if(!empty.length) return false;
+
+  const sample=shuffle(empty).slice(0,18);
+  let best=sample[0];
+  let bestSingles=-1;
+
+  for(const idx of sample){
+    board[idx]=solution[idx];
+    const score=nakedSingleCount(board);
+    board[idx]=0;
+
+    if(score>bestSingles){
+      bestSingles=score;
+      best=idx;
+    }
+  }
+
+  board[best]=solution[best];
+  return true;
+}
+
 function makePuzzle(degree){
   const level=Math.max(0,Math.min(11,Number(degree)));
   const choices=NRCZT_BANK[level];
   const base=choices[Math.floor(Math.random()*choices.length)];
+
   const puzzle=transformRatedPuzzle(base);
   const solution=solvePuzzle(puzzle);
+  const cfg=CLAIRETTE_DIFFICULTY[level];
+
+  const target=cfg.minClues + Math.floor(
+    Math.random()*(cfg.maxClues-cfg.minClues+1)
+  );
+
+  while(clueCount(puzzle)<target){
+    const empties=[];
+    for(let i=0;i<81;i++) if(!puzzle[i]) empties.push(i);
+    if(!empties.length) break;
+
+    const idx=empties[Math.floor(Math.random()*empties.length)];
+    puzzle[idx]=solution[idx];
+  }
+
+  while(
+    nakedSingleCount(puzzle)<cfg.minSingles &&
+    clueCount(puzzle)<cfg.maxClues
+  ){
+    if(!addBestHelpfulClue(puzzle,solution)) break;
+  }
 
   return {puzzle,solution};
 }
@@ -1067,7 +1142,7 @@ function currentElapsed(){
 function saveGame(){
   if(!state.puzzle) return;
 
-  localStorage.setItem("sc_game_v07",JSON.stringify({
+  localStorage.setItem("sc_game_v08",JSON.stringify({
     puzzle:state.puzzle,
     solution:state.solution,
     entries:state.entries,
@@ -1079,7 +1154,7 @@ function saveGame(){
 }
 
 function loadGame(){
-  const raw=localStorage.getItem("sc_game_v07");
+  const raw=localStorage.getItem("sc_game_v08");
 
   if(!raw) return false;
 
@@ -1142,6 +1217,35 @@ function finishGame(){
   );
 }
 
+
+function tooHard(){
+  q("#menuDialog").close();
+  stopTimer();
+
+  const current=Math.max(0,Math.min(11,Number(state.degree)||0));
+
+  recordResult(false);
+  localStorage.removeItem("sc_game_v08");
+
+  const lower=Math.max(0,current-1);
+  localStorage.setItem("sc_rec_v08",lower);
+
+  if(current===0){
+    message(
+      "On reste au niveau 0",
+      "Cette grille était trop difficile. Le niveau 0 reste conseillé et la prochaine grille sera différente."
+    );
+  } else {
+    message(
+      "On redescend au niveau "+lower,
+      "Pas besoin de rester bloquée. Le prochain niveau conseillé sera "+lower+"."
+    );
+  }
+
+  updateRecommendation();
+  showScreen("home");
+}
+
 function restart(){
   state.entries=Array(81).fill(0);
   state.selected=null;
@@ -1160,6 +1264,10 @@ function restart(){
 function showSolution(){
   stopTimer();
 
+  if(!state.finished){
+    recordResult(false);
+  }
+
   state.entries=state.puzzle.map((v,i)=>v?0:state.solution[i]);
   state.finished=true;
   state.selected=null;
@@ -1175,7 +1283,7 @@ function message(title,body){
 }
 
 function recordResult(ok){
-  const h=JSON.parse(localStorage.getItem("sc_history_v07")||"[]");
+  const h=JSON.parse(localStorage.getItem("sc_history_v08")||"[]");
 
   h.push({
     degree:state.degree,
@@ -1184,34 +1292,36 @@ function recordResult(ok){
     date:Date.now()
   });
 
-  localStorage.setItem("sc_history_v07",JSON.stringify(h.slice(-50)));
+  localStorage.setItem("sc_history_v08",JSON.stringify(h.slice(-50)));
   updateRecommendation();
 }
 
 function recommendation(){
-  const h=JSON.parse(localStorage.getItem("sc_history_v07")||"[]");
-  let d=Number(localStorage.getItem("sc_rec_v07")||3);
+  const h=JSON.parse(localStorage.getItem("sc_history_v08")||"[]");
+  let d=Number(localStorage.getItem("sc_rec_v08")||0);
 
-  if(h.length<3){
-    return {degree:d,trend:"Calibration en cours"};
+  if(!h.length){
+    return {degree:d,trend:"Commence tranquillement"};
   }
 
-  const recent=h.slice(-5).filter(x=>x.degree===d);
+  const last=h[h.length-1];
 
-  if(recent.length>=4){
-    const wins=recent.filter(x=>x.ok).length;
+  if(last.degree===d && !last.ok && d>0){
+    d--;
+    localStorage.setItem("sc_rec_v08",d);
+    return {degree:d,trend:"On redescend d’un niveau ↘"};
+  }
 
-    if(wins>=4 && d<11){
-      d++;
-      localStorage.setItem("sc_rec_v07",d);
-      return {degree:d,trend:"Progression ↗"};
-    }
+  const recentSame=h.filter(x=>x.degree===d).slice(-3);
 
-    if(wins<=1 && d>0){
-      d--;
-      localStorage.setItem("sc_rec_v07",d);
-      return {degree:d,trend:"Niveau allégé ↘"};
-    }
+  if(
+    recentSame.length===3 &&
+    recentSame.every(x=>x.ok) &&
+    d<11
+  ){
+    d++;
+    localStorage.setItem("sc_rec_v08",d);
+    return {degree:d,trend:"Tu peux essayer le niveau suivant ↗"};
   }
 
   return {degree:d,trend:"Niveau stable"};
@@ -1297,6 +1407,8 @@ q("#restartBtn").onclick=()=>{
   restart();
 };
 
+q("#tooHardBtn").onclick=()=>{ tooHard(); };
+
 q("#solutionBtn").onclick=()=>{
   q("#menuDialog").close();
   showSolution();
@@ -1326,7 +1438,7 @@ window.addEventListener("beforeunload",saveGame);
 randomTheme();
 updateRecommendation();
 updateSettingsUI();
-q("#continueBtn").disabled=!localStorage.getItem("sc_game_v07");
+q("#continueBtn").disabled=!localStorage.getItem("sc_game_v08");
 
 
 </script>
