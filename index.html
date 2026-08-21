@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Sudoku Clairette</title>
-  <!-- Version 0.6 : thèmes Tahiti, Marquises et Louisiane + version dans les réglages -->
+  <!-- Version 0.7 : niveaux 0 à 11 + banque de grilles pré-classées -->
 <style>
 :root{
   --bg1:#ff4fc8;--bg2:#8b5cff;--bg3:#28d7d1;--ink:#29163d;
@@ -29,8 +29,52 @@ button{font:inherit;-webkit-tap-highlight-color:transparent}
 .recommend-card strong{font-size:2.1rem}.recommend-card small{grid-column:1/3;opacity:.68}
 .topbar{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:4px 0 10px}.topbar h2{margin:0;text-align:center}.game-title small{display:block;text-align:center}
 .round-btn{width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.94);font-size:1.45rem;font-weight:900;color:var(--ink)}.round-spacer{width:46px}
-.levels-grid{display:grid;gap:14px;margin:auto 0}.degree{width:100%;min-height:78px;border:0;border-radius:22px;font-size:2rem;font-weight:900;box-shadow:0 10px 22px rgba(30,10,70,.14)}
-.d3{background:var(--turquoise);color:#173c4f}.d4{background:var(--pink);color:#fff}.d5{background:var(--purple);color:#fff}.d6{background:var(--orange);color:#4a2a00}
+.levels-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:auto 0;
+}
+.degree{
+  width:100%;
+  min-height:68px;
+  border:0;
+  border-radius:18px;
+  font-weight:900;
+  box-shadow:0 9px 20px rgba(30,10,70,.14);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+}
+.degree .level-number{font-size:1.72rem}
+.degree .level-frequency{
+  font-size:.66rem;
+  margin-top:5px;
+  opacity:.72;
+  font-weight:800;
+}
+.degree:nth-child(1){background:#ffe27a;color:#432b00}
+.degree:nth-child(2){background:#72ddd5;color:#163f46}
+.degree:nth-child(3){background:#ff9bc3;color:#5d153b}
+.degree:nth-child(4){background:#8fc4ff;color:#193a68}
+.degree:nth-child(5){background:#b99af5;color:#34205d}
+.degree:nth-child(6){background:#ffad68;color:#5a2f00}
+.degree:nth-child(7){background:#72d98c;color:#174c29}
+.degree:nth-child(8){background:#e28be6;color:#55225b}
+.degree:nth-child(9){background:#ffc857;color:#4f3400}
+.degree:nth-child(10){background:#67c7ec;color:#153f58}
+.degree:nth-child(11){background:#8c72d9;color:#fff}
+.degree:nth-child(12){background:#542759;color:#fff}
+.level-note{
+  text-align:center;
+  font-size:.75rem;
+  font-weight:800;
+  color:rgba(255,255,255,.90);
+  margin:10px 4px 0;
+  line-height:1.25;
+}
 .grid{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);background:#fff;border:4px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(30,10,70,.23)}
 .cell{display:flex;align-items:center;justify-content:center;border-right:1px solid #888;border-bottom:1px solid #888;background:#fffdfd;font-size:clamp(19px,5.8vw,29px);font-weight:800;user-select:none;-webkit-user-select:none}
 .cell:nth-child(9n+3),.cell:nth-child(9n+6){border-right:3px solid var(--line)}.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:3px solid var(--line)}
@@ -405,11 +449,12 @@ body[data-theme="louisiane"] .round-btn{
   <div class="recommend-card"><span>Niveau conseillé</span><strong id="recommendedDegree">3</strong><small id="trendLabel">Calibration en cours</small></div>
 </section>
 <section id="levels" class="screen">
-  <div class="topbar"><button id="backHomeFromLevels" class="round-btn">‹</button><h2>Choisis ton degré</h2><div class="round-spacer"></div></div>
-  <div class="levels-grid"><button class="degree d3" data-degree="3">3</button><button class="degree d4" data-degree="4">4</button><button class="degree d5" data-degree="5">5</button><button class="degree d6" data-degree="6">6</button></div>
+  <div class="topbar"><button id="backHomeFromLevels" class="round-btn">‹</button><h2>Choisis ton niveau</h2><div class="round-spacer"></div></div>
+  <div class="levels-grid"><button class="degree" data-degree="0"><span class="level-number">0</span><span class="level-frequency">29,17 %</span></button><button class="degree" data-degree="1"><span class="level-number">1</span><span class="level-frequency">8,44 %</span></button><button class="degree" data-degree="2"><span class="level-number">2</span><span class="level-frequency">12,61 %</span></button><button class="degree" data-degree="3"><span class="level-number">3</span><span class="level-frequency">22,26 %</span></button><button class="degree" data-degree="4"><span class="level-number">4</span><span class="level-frequency">21,39 %</span></button><button class="degree" data-degree="5"><span class="level-number">5</span><span class="level-frequency">4,67 %</span></button><button class="degree" data-degree="6"><span class="level-number">6</span><span class="level-frequency">1,07 %</span></button><button class="degree" data-degree="7"><span class="level-number">7</span><span class="level-frequency">0,29 %</span></button><button class="degree" data-degree="8"><span class="level-number">8</span><span class="level-frequency">0,072 %</span></button><button class="degree" data-degree="9"><span class="level-number">9</span><span class="level-frequency">0,020 %</span></button><button class="degree" data-degree="10"><span class="level-number">10</span><span class="level-frequency">0,0055 %</span></button><button class="degree" data-degree="11"><span class="level-number">11</span><span class="level-frequency">0,0015 %</span></button></div>
+  <div class="level-note">Niveaux 0 à 11 • le pourcentage indique leur fréquence de référence</div>
 </section>
 <section id="game" class="screen">
-  <div class="topbar"><button id="backHomeFromGame" class="round-btn">⌂</button><div class="game-title"><h2>Degré <span id="degreeLabel">3</span></h2><small id="timer">00:00</small></div><button id="openMenu" class="round-btn">⋯</button></div>
+  <div class="topbar"><button id="backHomeFromGame" class="round-btn">⌂</button><div class="game-title"><h2>Niveau <span id="degreeLabel">3</span></h2><small id="timer">00:00</small></div><button id="openMenu" class="round-btn">⋯</button></div>
   <div class="theme-strip"><span id="themeSymbols" class="theme-symbols">✨</span><span id="themeName" class="theme-name">Thème surprise</span></div>
   <div id="grid" class="grid" aria-label="Grille Sudoku"></div>
   
@@ -441,7 +486,7 @@ body[data-theme="louisiane"] .round-btn{
     <div class="settings-row"><span>🔊 Sons</span><button id="soundSwitch" class="switch">ON</button></div>
     <div class="settings-row"><span>📳 Vibrations</span><button id="vibrationSwitch" class="switch">ON</button></div>
     <div class="settings-row"><span>✨ Animations</span><button id="animationSwitch" class="switch">ON</button></div>
-    <div class="app-version">Sudoku Clairette • V0.6</div>
+    <div class="app-version">Sudoku Clairette • V0.7</div>
     <button id="closeSettingsBtn" class="btn btn-yellow">Fermer</button>
   </div>
 </dialog>
@@ -724,29 +769,101 @@ function countSolutions(board,limit=2){
   return count;
 }
 
-function clueTarget(degree){
-  const ranges={3:[38,42],4:[34,37],5:[30,33],6:[27,29]};
-  const [a,b]=ranges[degree];
+/*
+  V0.7
+  Banque de grilles pré-classées 0 à 11.
+  Les transformations appliquées ci-dessous sont des isomorphismes Sudoku
+  (permutations de chiffres, bandes, piles, lignes/colonnes internes, transposition)
+  afin de créer des variantes sans changer la structure logique du problème.
+*/
+const NRCZT_BANK = {"0":["1.3.....9........27.....65..3....54...8..4.9....5.1.7..9........42.35...8..1.24..","....5..8.45......66.9......29.7...53..6...8..7....2......8.71..8.269..4..14...6..","1...5....45.....36.98...4..2..8.5.7...6..2...8...1....36.24...1...6......1......7","...4..7.94..1.923..69.....42.5..................26.3173..74.....1..2.........3.6.","12..5..8..56.....3...2........1..645..7..49......9.8...6...74..8.5...2...1......7",".23..678....189..........15.....76...7....8....4..8.5..1........9.....24..2.75..3","1.3..6..9457...2.........5..3..6741.6.........459........59...85.......7...7.3..1","123......4.71.9........3.......1.......7.2863......4...1......5..8.9.3.297...4.1.","..34..789..7.....3....2..512.4.......1.9...4.....3.6......615...7...8...8..5...7.","..34....94...892........5....5....6.7.......58.9...1...825...9.....9382..7...1..3","1..4...8...6..9...7891..46.2.......1.7.......9615..24....8....2.4.....38..5......","..34.6...4.71....38.......5.7.8.5.1.3.9.....8........2........7..1.9.3......48.21","1.....7..4...89......7....5..6.4....7..2..6...8.67.32.....1......2..3..48....4...","1.3.5..8...7...236.8....1.......1....6.374......2.8.....56..9.......742.9.......1","...4..7...56...1..7..2.3..4.1...76.......8...8..1..3..37......1.4......79.23....6",".2...6...45.....3...8.2.5..23.8.5...86.2...9.9.......3.4............84.7...56.3.2",".23..6.....71....6.8.3...54....1...75.68.......8....4.37..2......2...9..9.......8",".234....9.......6..892.3.......9.....1......4......12.3...659..5.....81...2.17..6"],"1":[".....6.8.457...23...9.....42.4.7....87.291.4...5..........1..9.5....2...7.....8.5",".....678....18.........3...2......91.1..974.85.......7.3...861484.....5...1..5...","..3....8....18.26....3....52.97.5..8..5....9..84....52....6.....42..8.3.9.1..4...",".234...8......9......37........4..9.5...2...88..6..1.2...76...171...5.4..6...3..5","....56...4...8...6.897........8.1.4.37...26.....6.7.2..3.....18........5..5...47.","1.........5.7....3.891......3.....9.5.7.9..31.4...1.57...678...69....8....5......","1.3.....9...78........2..4.......3.4...8..92.5.4..7......578.....29.46...7..6..1.","12..5....45.78......9.......4....9.86.1....7.8..1.526.....27...5..3..4..9.....62.","..........571.9.3....2.354..6...8..57..325....3..9....37.....5...29..8...4..67.2.",".23...78.45..8..3..8..1..4..48.6.59.......4..96.1........6............57..1925...","...4.678.45......6......1.52....7.9..35...8..9..8.3...39.678.5....3.......82.53..","1234....9.5.7.......91......31............8........263....1...85..8.4.9786.9.5.2.",".2...67...5.1.....698..3...........6....9.452...5.....54.....3...293....8.9.4.62.","1.........5.....237.91...64.6.345..7...9....5......4......9.....35....76.42.6....","...4.67..4..1...3..9..7.1....5....6.814..........4...23.17..6...698.....7...3.8.1","1..........7.8...6....32.4.2.1.6.8...8..14.5....8...1.........159...........973.8","....5....45.1.92...897..4...4..........5.3......2..8573.2.4............1.1..2593.","....5....457..9...9.8.........71.6.3.....859..75.3..21.4.67...8.3...24........3.."],"2":["1......8...71.92..68....4....8.173...1....5....5..4.2....76............3.4...5..8","...45........8...6..9...51.27......33.5.6.8....6..7..15..3..9..7.1..83.2.......4.",".2.4..7...5..89...8.9...........5...68..7..2.7..24..1..1....87........9..7.3...65",".2.4..........9...7.9..156.....9.45.3...2...8.4...5..35..8......78..........62.1.","...4..78....1....68...2....2..3.795..9.2..6...7..45.....2.9...878.53...2.3....1..","1....6...4.7.........372...2.6..4.7....5......7..1.4...39.6...77....86........3.2","12....78.4...89...68..7.54.......1....6.......9..4..25.....8..2......4.3.71.34...",".2...6.8...718..3......7..52....4.9....91......4.3...7.4...16.8.....2..47.85.....","1...567...5.....36......5.......83.5.4.2...7.8...17....38..........9.8639....21..","1..4.6....57...23....23.........8.9.769....1..31.....4....9.......3....7...6.43.8",".23...7.94...8.2...6....1....1.6...76..74.32......5.....6..........28..391...7.5.",".......8...6.891.27..1.35...........56..3....9..5...243.5....9..74......8...7..1.","12....7..4......36.8.32.1...6.....4....268...5...1...3...7...9.7.9.4...2......4.1",".2.4...8......9..6.6.....5....71.9..7.6.4...8....634....4..1....9.6....2...5..3..","1...567..4.....2..6.9..2........38..738....6..1......4.....45..5..6...9284..9....","1..4.6..94...89.2...8.3...4.1...84........9.....3...52.321...7.......3..96.......","....5.......1....68....75.42.1.9.8..5..261.....4...9..3.2.4.6.864......2..8......","1..45..8.4.6.....3..9.32.....58..4.6....1..7.9.42..........831..31.7....8........"],"3":["1......8.4...8923.........12....1.5..3.6..9......4.....96...4..7.2..48..8....3.1.","1....6789....89.3.....7.....1.....5....56.....862....3.3....4.8.4..23......6...75",".2..5.....571....686.2...4..8..94.......2...4.......23......69.5....3..1.16.4....","12.45...9.....923.........4..5.4....31.9....27...1365..4....8...........9......6.","....5...94.7........9.3..1.2.6..8...3....7.5.....9.6..7...4.8..84...3.6..3..654..","12...6.8.....89...6..7...41...51..7..9..7......5...364..4.....28...6....93..4....","1....6.......892.3...3...54...........45...9.96....821.9...4......6..9..7.2....1.","..........571...3668..2.....1.....97..67......4..9.6135....2.7.83.6..95....5....1",".....6...4.....2.6....7241.......5...762.....91..3...........786...483...8.593...","12.4.6.........2....8.13..5.3.....6...91....8.....5......6...7.5...274..9......1.","1........4571....6....37....94.....3..6.9..2....3..6.7........1.859.....9....5.72","1.........5..8..36869..315...4.6....391.....5....17.9..3.7..9..7.6..8.....8......","..3..6...4....92..68..37....7..14....6.9....8..8........1...8.2...6..9.5.......47",".....6......18...6.9....51..36......5.19..3.8........7.84....5.7..5...4.9.582....","...45...94....91..7...3..4..98......3...2.....6......86..51.....1....42.972..3..5",".2.45....4.6..91..7.......5..49.8...6.....8.....1....3..8.....7..7.94.......71458","1...5.7.....7....2.89...5.......8..5...3..69.......4.8.9...52.454.6...1..1.82....","1....67...57.8......92...4....67....3....2..5..15..3...7....968........3..2...1.."],"4":["12..5.......1...6...8........6....3......4.7.8...7..12.6...74..7.25...91.....3.5.","...4........1.92....6....5427....61.54......7...........29754.8.8..41.9..6.2.....","1..45.....5..891.....1...6.2............27....8..6...736......251..9.....79.1..35","...4..78...7...2.6.9......5.61....9..8..62...9..3.....5..7.4.6......81..8.2.....7",".2..5...94..1...6.9......54.6.....417...6.9...3......737..12...5..6....26..593...","12.4............36.9..3..45..95....7.35..8....4....9....287...4...........43..52.","....5...945..89...7..1....62..8.......8.7...2..1.4..5..1.6....8.....4..59......2.",".23.....94....9.2.7.....4.5....37.4..6.9..8..9.42.......18.2..76....5...8...71.5.","1...5.7....6..9.....92...4....6.......8..2...6..8...533.....59..725..36.......8..","....5..8..5.1.923....2.....2....8194...5.....7.9..4...5.6.....28..9.5.6..3.....48",".2..5...94.71.....69.2..........78.........23.34...5..3...95..1..5...4...16..4..8","..3..6.8....1..2.6...7231...95...6...4....97...6.45.........8928.4.......3..6....",".....6......7.......923..6.2..96.3..6.8...9....5..8....6...2.95.1....64.9...452.3",".2.....8....1.926..9.7.......1.4....349....1.78.6..9....6...8.2.1..7...6...26..75","...45.........9..689.37..4.2........6.9.......4...192.3..91.5...8....3.4.62....7.",".2...6...4..7.......92.365...8..457..........96.....4.3....28.............564729.",".2...67....71..2.........41...7....5..639....9.5...17..4.5..8......37...87.9...5.","12.45.7.......9...6.927..........3..73...5.....4...96..7..9.52.....2...8.4.518..."],"5":["1..4..7..4.7....3669.2...1...6.4.8.1..5.9.....1......5.....7.......1896..3..2....",".2...67..4...892...8....5...........7.......88.1.95......6.4.5......8.14..25...6.",".2...67...571.........7..45..6.9..5..8...16....56..821..9....68.3.8.5.......4....","...4.67....7.8.2..86...3.5.2....7..8.4....9.2.......6.31...8...5..9..62....3.....",".2..5.7.9....89..2....31.6.21....69...5....1..4..1.2.3..4..3...6..5.....8...7....",".......8.......1.27...3...6.6584.........2...9.4..7..5..8.2..175....46......1...3",".......8...6...1..78....456.4.3........9...2893..21.....41..8..5....79....1..4.7.","....5.......18.26.6.9.........6..3..5..87....9....3.54..2.6...7..4...825...7..1..","......7.94..1.....68.3.71...6.....91..59.3.6.........4.....5.285.2.......9.63....","12..56.8....1.....6.....4...1...76..738..5.9...5...3.......8.27...3........2915..",".23.56...4.7..9.........1.......4.....6.3...194.....72...2.1.98..8.6....7.2....1.","..3.5.......7...3.7.9..364...519.8..64...8..1........4.68.....75..862......5.....","...4..78...7..926..8........34.91.....13.......8.62....1.6.84..7.....8......35.1.",".2...6..9..71.9.........54.2.6.3...4...5.167...8...3..7....54..8..6...1..4...2...","123.....9..7......6.9.371..2.6.9...4..5...9.....7...52.4.97.56.............5.48..","12......94..7.9.....8...5......1589.......4..8....2..5.....4..661..27...9....83.1","1...56.....71.9.63....7...1.4..98...3.824....9........5.6.34.2...2...5.4.......7.","...4..7....6.8.2.17....3.45.1...5...6......18....1...4..29.....5....4...8...3.46."],"6":[".2....7..4.67..1..8...3..6......8.9..3..9.2.1..7...8.63..17....6..9.5......8....5","1...5.7.94..18.....89.724..2..9.5....3..2.1...4......8.......1..9....3.78..23....",".....6..9.5.1.9.3.....2.41.24..7.8...........7.86.5....8.........6...3.7..2..364.",".23.....94....9....8912.5....4.186.........91.6.5...2.......2.4.9..743....8....7.","........9..71..2..8.6...15....53.8.....9...6..1...8..3641....9......5....3524....","..345.7.......9...6..73.....8.5..6.......8.9257....1.8.4.....2..3......596.8..3.7","..345.........9...6...7...12.5....7........62..653.....9.8..3..7...4...8.3..27.4.","1.......9.5..89......72.4......7894.3.....8..9.....56...63.7.2.79.........2.4....","....5.7...5.1.9..6.89......2..73......6..1..2...9..4..3...17..85...........8...47","...4..78..5...92.....3.....2.9.3.67...1.9.......7.4.92.7.....1.5..6...28.8...5...","123...7.9.5.7..1...8.....6..............7.9.28.7.6..5...56..........2..1.1.84..3.",".2.....8....1.9....6..3.15.2..9....7..4..8.9...16..52..4...1..56..8.........643..","12..5.......1...36......41......4..7.1...8...8..6..5....29......7...3.9.96.2....4","1..4..........9.3...93.2.4..1.7....3..5..862..4..6...1...5...6.5..8..9...7......2","1...5.78....18...6..9......278....5.5......1..4...8.673...6.5....2.15..8...9...2.","...4.6..9.5.1.......9.324...463..5..5.....9....8....23......85.7.......281.5..3..","1...567...5.1..2.6.89..74.5.9....6......1....5....48..7....2...8.....9....4.651.2","..3..6.8.4.....2.6.9.7.2..42.95......46..8..5..5....4..6...59......1.8......63..."],"7":[".2.4.6...45........89.2....2...1.9..3......4..7..6.3.......7..3......8.2831..56..","..3...7..4..1....66...27........5.7...9..8...7.4....15...5..8...1.6....29.68....7","...4....94.71...3..8..3...5...673.5.3..8.....87..9..4......2.6.......5..9.2...8.4","12.....8...6..9......2.36...1..943....4......9..1...2.3..84..97..7.....8.41.7.2..","1...5.7.9.57......6....3.15........83468.........243...3.9...5...5.479..9...1...3","1...5..8...7.....668.....4.2..79..54......3....4..39.8.....48728.........7.32...5","1...5....4.......2.89...5..26.1..3.8..4...69.5...4....6...18.....13.2...9.......3","12..5.....57..9.6......7..42...4..75...61.....8.3...2................3.7678.....2","...4...8.4....923.6..72...12....81..5...3..6..1....3..34........9.56......2....5.","..3......4..78....7.9....5.2....89...6...4..3..51...6...467..9....8.1.7.6....5..1",".2.4....94.7..9236..9...5.....3..618...96..52.....1...3.........61..7.9..7.8.....","12..5.....5.7.9.....9.2.5...17.48...3..6..........24.15....4....78...95......781.",".2.4.678...6.8...37.....5...91..8..5.3.....1.....132...1.26..5...8......9...4.6..",".....67..45..8..3........45.91..4..737......8....6.31.5..7..........86..9.2.....4","....56.8.4...8.1..7....1..523..7...8.......6...1..8.3....9.....87..2......5.6..72","...4....9.5.1.92...8..2...5..6..13.....8...5..7.94.1..7.1....2...2..5....6..14.7.",".2.4.......6....2.79..31.6.......69.......8.1....95.3.3.7..4....4.97...89....8...","...4.6.89.5...9.3..8.3..4...4...8.6.......1..9..5....25...6..2..6...4..8..1.7...."],"8":[".......8...67...3....2..6.52.4...5..8.532...1..1..5..6.1.6.....5.8.7.2.......89..",".......8..5.1....6.....3....6.5...7..7......891..345...9286.3.1..6..1.......25...",".234.6...4.........8.3..5......6.........715.7.1.4.8......9862...6....159.....4.8","1...5..89...1...3.6.8..21..2..8..6...84.....5......3..7...9......17.4.....5.....3",".2..56..9.5.1.....6.87.3.................46.3.64..2.7.3.....4.75..9.7..29.....3..","....5.7..4....9....6.2..41...8....7.3........97....6.15...6..2..345.......2..1..8","..3.....94..18...6.6....51...83..67.39..4.12.5...........9..3.7....2....9.5..7.4.","1.3...........9...8..372..52...6....6.5..83.4.3...5..1.......4....8....77.65..8.3",".2.45..8....1....6..9....4.2.....5.....69..72.4...7..8..2.....4..43.1.5..8....9..","..34.6..94.7....6.....2...5.4...8.1.7.....8....5....923...97...5.8........28..3.1",".234..7..4....9..36.97....12.19..6.8...8....4....63........4..........128..31..9.","...4.6.....71...63.9..731..2......9.....4..275....2.36..6..8....3......4..2...67."],"9":[".23....8.4....9..378....5......75.3.......215...61...7.6.5.1....42.3....9....4..8","1.34....9.....92......7.5...74.3.....6....42.8...........942.1.7...683....63....2","..3.........18.2.6.8...2.5....79......5..4....1.5.36...9.......7..96.8...46...1.7",".2.4.6....5..8.....9......4.19.4.3...8..7...5...9...2.5....36....6.1.5........87."],"10":["....5.....567....28..23..6......78.....3...2...1.2.3.734.9...1...21...7....8...9."],"11":["...4...8......9......2.3.542..6..3....4.......6.8.5.1.34.7..5...95.1.82...1......"]};
 
-  return a+Math.floor(Math.random()*(b-a+1));
+const NRCZT_FREQUENCIES = {
+  0:29.17,1:8.44,2:12.61,3:22.26,4:21.39,5:4.67,
+  6:1.07,7:.29,8:.072,9:.020,10:.0055,11:.0015
+};
+
+function solvePuzzle(board){
+  const work=[...board];
+
+  function go(){
+    let idx=-1;
+    let cs=null;
+
+    for(let i=0;i<81;i++){
+      if(work[i]===0){
+        const c=candidates(work,i);
+        if(c.length===0) return false;
+
+        if(idx<0 || c.length<cs.length){
+          idx=i;
+          cs=c;
+          if(c.length===1) break;
+        }
+      }
+    }
+
+    if(idx<0) return true;
+
+    for(const n of cs){
+      work[idx]=n;
+      if(go()) return true;
+    }
+
+    work[idx]=0;
+    return false;
+  }
+
+  if(!go()) throw new Error("Grille sans solution");
+  return work;
+}
+
+function transformRatedPuzzle(puzzleString){
+  const source=[...puzzleString].map(ch=>ch==="." ? 0 : Number(ch));
+  const digitMap=shuffle([1,2,3,4,5,6,7,8,9]);
+
+  const bandOrder=shuffle([0,1,2]);
+  const rowOrder=[];
+  for(const band of bandOrder){
+    const inner=shuffle([0,1,2]);
+    rowOrder.push(...inner.map(r=>band*3+r));
+  }
+
+  const stackOrder=shuffle([0,1,2]);
+  const colOrder=[];
+  for(const stack of stackOrder){
+    const inner=shuffle([0,1,2]);
+    colOrder.push(...inner.map(c=>stack*3+c));
+  }
+
+  const transpose=Math.random()<.5;
+  const out=Array(81).fill(0);
+
+  for(let r=0;r<9;r++){
+    for(let c=0;c<9;c++){
+      let sr=rowOrder[r];
+      let sc=colOrder[c];
+
+      if(transpose){
+        const tmp=sr;
+        sr=sc;
+        sc=tmp;
+      }
+
+      const value=source[sr*9+sc];
+      out[r*9+c]=value ? digitMap[value-1] : 0;
+    }
+  }
+
+  return out;
 }
 
 function makePuzzle(degree){
-  const solution=solvedBoard();
-  const puzzle=[...solution];
-  const order=shuffle([...Array(81).keys()]);
-  const target=clueTarget(degree);
-
-  for(const idx of order){
-    if(puzzle.filter(Boolean).length<=target) break;
-
-    const old=puzzle[idx];
-    puzzle[idx]=0;
-
-    if(countSolutions([...puzzle],2)!==1){
-      puzzle[idx]=old;
-    }
-  }
+  const level=Math.max(0,Math.min(11,Number(degree)));
+  const choices=NRCZT_BANK[level];
+  const base=choices[Math.floor(Math.random()*choices.length)];
+  const puzzle=transformRatedPuzzle(base);
+  const solution=solvePuzzle(puzzle);
 
   return {puzzle,solution};
 }
@@ -950,7 +1067,7 @@ function currentElapsed(){
 function saveGame(){
   if(!state.puzzle) return;
 
-  localStorage.setItem("sc_game",JSON.stringify({
+  localStorage.setItem("sc_game_v07",JSON.stringify({
     puzzle:state.puzzle,
     solution:state.solution,
     entries:state.entries,
@@ -962,7 +1079,7 @@ function saveGame(){
 }
 
 function loadGame(){
-  const raw=localStorage.getItem("sc_game");
+  const raw=localStorage.getItem("sc_game_v07");
 
   if(!raw) return false;
 
@@ -1058,7 +1175,7 @@ function message(title,body){
 }
 
 function recordResult(ok){
-  const h=JSON.parse(localStorage.getItem("sc_history")||"[]");
+  const h=JSON.parse(localStorage.getItem("sc_history_v07")||"[]");
 
   h.push({
     degree:state.degree,
@@ -1067,13 +1184,13 @@ function recordResult(ok){
     date:Date.now()
   });
 
-  localStorage.setItem("sc_history",JSON.stringify(h.slice(-50)));
+  localStorage.setItem("sc_history_v07",JSON.stringify(h.slice(-50)));
   updateRecommendation();
 }
 
 function recommendation(){
-  const h=JSON.parse(localStorage.getItem("sc_history")||"[]");
-  let d=Number(localStorage.getItem("sc_rec")||3);
+  const h=JSON.parse(localStorage.getItem("sc_history_v07")||"[]");
+  let d=Number(localStorage.getItem("sc_rec_v07")||3);
 
   if(h.length<3){
     return {degree:d,trend:"Calibration en cours"};
@@ -1084,15 +1201,15 @@ function recommendation(){
   if(recent.length>=4){
     const wins=recent.filter(x=>x.ok).length;
 
-    if(wins>=4 && d<6){
+    if(wins>=4 && d<11){
       d++;
-      localStorage.setItem("sc_rec",d);
+      localStorage.setItem("sc_rec_v07",d);
       return {degree:d,trend:"Progression ↗"};
     }
 
-    if(wins<=1 && d>3){
+    if(wins<=1 && d>0){
       d--;
-      localStorage.setItem("sc_rec",d);
+      localStorage.setItem("sc_rec_v07",d);
       return {degree:d,trend:"Niveau allégé ↘"};
     }
   }
@@ -1209,7 +1326,7 @@ window.addEventListener("beforeunload",saveGame);
 randomTheme();
 updateRecommendation();
 updateSettingsUI();
-q("#continueBtn").disabled=!localStorage.getItem("sc_game");
+q("#continueBtn").disabled=!localStorage.getItem("sc_game_v07");
 
 
 </script>
